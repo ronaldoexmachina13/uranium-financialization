@@ -1,9 +1,15 @@
 """Download the FRED series used in the thesis into data/raw/fred/ and log each one.
 
-Run from the repo root:  python scripts/fetch_fred.py
-Uses only the standard library. Safe to re-run: files are overwritten, log lines are appended.
+Run from the repo root:  python scripts/fetch_fred.py            (all series)
+                         python scripts/fetch_fred.py M2SL DGS10 (only the series named)
+Uses only the standard library. Raw files are never overwritten (D-005; changed 3 Dec 2026):
+if data/raw/fred/<id>.csv exists, the new download is saved beside it as <id>_fetched_YYYYMMDD.csv;
+if that file exists too, the series is skipped. The bytes are saved exactly as FRED sent them.
+Log lines are appended to DATA_LOG.md with the SHA-256 of each new file.
 """
 import datetime as dt
+import hashlib
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -44,27 +50,43 @@ SERIES = {
     "USEPUINDXM": ("Economic Policy Uncertainty index, US, monthly", "monthly"),
     "GEPUCURRENT": ("Global Economic Policy Uncertainty index, current-price GDP weights", "monthly"),
     "DHHNGSP": ("Henry Hub natural gas spot price, USD per MMBtu (EIA)", "daily"),
+    "M2SL": ("US M2 money stock, billions of dollars, seasonally adjusted (D-070, added 3 Dec 2026)", "monthly"),
 }
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     today = dt.date.today().isoformat()
+    stamp = dt.date.today().strftime("%Y%m%d")
+    wanted = sys.argv[1:] or list(SERIES)
+    unknown = [w for w in wanted if w not in SERIES]
+    if unknown:
+        raise SystemExit(f"Not in the SERIES list: {unknown}. Add them to SERIES first.")
     lines = []
     for sid, (desc, timing) in SERIES.items():
+        if sid not in wanted:
+            continue
+        path = OUT / f"{sid}.csv"
+        if path.exists():
+            path = OUT / f"{sid}_fetched_{stamp}.csv"
+        if path.exists():
+            print(f"{sid}: {path.name} already exists, skipped (raw files are never overwritten)")
+            continue
         req = urllib.request.Request(URL.format(id=sid), headers={"User-Agent": "uranium-thesis-fetch/1.0"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                text = r.read().decode("utf-8")
+                data = r.read()
+            text = data.decode("utf-8")
             if not text.startswith("observation_date"):
                 raise RuntimeError("unexpected response")
         except Exception as e:  # keep going so one bad id does not stop the rest
             print(f"{sid}: FAILED ({e})")
             continue
-        (OUT / f"{sid}.csv").write_text(text, encoding="utf-8")
+        path.write_bytes(data)  # exact bytes, no line-ending change on Windows
         n = len(text.strip().splitlines()) - 1
-        lines.append(f"| {today} | {sid}: {desc} | FRED | {timing}, {n} rows | data/raw/fred/{sid}.csv |\n")
-        print(f"{sid}: {n} rows")
+        sha = hashlib.sha256(data).hexdigest()
+        lines.append(f"| {today} | {sid}: {desc} | FRED | {timing}, {n} rows | data/raw/fred/{path.name} | sha256 {sha} |\n")
+        print(f"{sid}: {n} rows -> data/raw/fred/{path.name}  sha256 {sha}")
     with LOG.open("a", encoding="utf-8") as f:
         f.writelines(lines)
 

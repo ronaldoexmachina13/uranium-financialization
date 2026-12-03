@@ -376,3 +376,7 @@ Not extracted: 2021-2022 cash and flows, earlier prospectuses' prior-sales table
 - New on Monthly: "US M2 money stock" (FRED M2SL, latest vintage), its ALFRED first print and the date first published; timing code AVG; label rows on Variables (ID D-070; not in the handoff table V001 to V119). Levels only (D-058).
 - Script changes: `build_dataset.py` (M2SL in FRED_MONTHLY_EXTRA), `v6_additions.py` (M2SL in ALFRED with its own fetch date; V7_LABELS), `workbook_layout.py` (two timing rules).
 - Check against v6: Monthly has exactly three new columns and no other change; Read me, Gaps, Quarterly, Annual and Weekly identical; Variables and Contents differ by the new label rows and counts. Daily and the record sheets were not compared cell by cell (built from unchanged raw files).
+
+## 2026-12-03 - `fetch_fred.py` no longer overwrites raw files (D-005)
+- If `data/raw/fred/<id>.csv` exists, a new download is saved beside it as `<id>_fetched_YYYYMMDD.csv`; if that exists too, the series is skipped. Bytes are saved exactly as FRED sends them (no Windows line-ending change), and each log line carries the file's SHA-256.
+- Series can be named on the command line (`python scripts/fetch_fred.py M2SL`); with none, all are fetched. M2SL added to the list. Approved by Ronaldo ("fix it").
