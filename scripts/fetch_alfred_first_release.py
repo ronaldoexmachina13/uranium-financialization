@@ -19,6 +19,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -36,6 +37,7 @@ SERIES = {
     "OECDPRINTO01GYSAM": "OECD total industrial production, growth on a year earlier (monthly)",
     "OECDPRINTO01IXOBSAM": "OECD total industrial production, index level (monthly)",
     "G7PRINTO01IXOBSAM": "G7 total industrial production, index level (monthly)",
+    "M2SL": "US M2 money stock, seasonally adjusted (monthly)",  # D-070, 3 Dec 2026
 }
 
 
@@ -80,7 +82,11 @@ def main():
     key = read_api_key()
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = dt.date.today().strftime("%Y%m%d")
+    # Series named after the script name are the only ones fetched; none named = all.
+    wanted = sys.argv[1:] or list(SERIES)
     for series_id, label in SERIES.items():
+        if series_id not in wanted:
+            continue
         try:
             data = fetch_first_release(series_id, key)
         except Exception as e:  # report and go on with the next series

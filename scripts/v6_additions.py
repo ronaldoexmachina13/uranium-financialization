@@ -127,8 +127,11 @@ ALFRED = [  # (series id, sheet, header of the current series it sits beside, ne
      "Value as first published (advance estimate), in chained dollars of its own vintage, so the level jumps at each rebasing. ALFRED dates the quarter by its first day; here it sits on the quarter-end row."),
     ("A191RL1Q225SBEA", "Q", "Real GDP growth, US, annualised", "Real GDP growth, US, annualised, first print (ALFRED)", "percent",
      "Value as first published (advance estimate). ALFRED dates the quarter by its first day; here it sits on the quarter-end row."),
+    ("M2SL", "M", "US M2 money stock", "US M2 money stock, first print (ALFRED)", "billion USD, seasonally adjusted",  # 3 Dec 2026: D-070 (v7)
+     "Value as first published (ALFRED initial release), not revised. D-070: levels only here; growth rates are computed with Ronaldo (D-058); the 2020 to 2023 surge and contraction overlaps SPUT's launch, so SPUT-era results using M2 are flagged as possibly confounded."),
 ]
-ALFRED_FILE = "data/raw/alfred/{sid}_initial_release_fetched_20261120.csv"
+ALFRED_FILE = "data/raw/alfred/{sid}_initial_release_fetched_{fetched}.csv"
+ALFRED_FETCHED = {"M2SL": "20261203"}  # 3 Dec 2026: fetch date per series; all others 20261120
 
 
 def _insert_after(cols, base_start, new_cols):
@@ -142,7 +145,7 @@ def add_alfred(M, Q, col):
     """Seven ALFRED first-print columns, each with a 'date first published' column beside. Cut by publication date."""
     info = {}
     for sid, sh, base, hdr, unit, note in ALFRED:
-        raw = ALFRED_FILE.format(sid=sid)
+        raw = ALFRED_FILE.format(sid=sid, fetched=ALFRED_FETCHED.get(sid, "20261120"))
         rows = read_csv(ROOT / raw)
         vals, dates, after, dot = {}, {}, [], []
         for r in rows:
@@ -569,6 +572,11 @@ NEW_LABEL_MAP = {
 # record sheets. Same rules as the Curator's own rows (dating and descriptive fields: do not use; values copied from another sheet: copy of).
 # (sheet, header, variable ID, model use, reason, timing, spot link)
 _D, _DESC = "not applicable (descriptive field)", ("do not use", "descriptive field", "INFO")
+V7_LABELS = [  # 3 Dec 2026 (v7): US M2 money stock, D-070. Not in the handoff table (V001-V119).
+    ("Monthly", "US M2 money stock", "D-070", "keep", "", "AVG", "C"),
+    ("Monthly", "US M2 money stock, first print (ALFRED)", "D-070", "close relative of US M2 money stock (first-published vintage)", "", "AVG", "C"),
+    ("Monthly", "US M2 money stock, first print (ALFRED): date first published", "release date", "do not use", "dating field", "INFO", _D),
+]
 CODER_LABELS = [
     ("Annual", "Long-term contracting volume, year, Cameco first print: document release date", "release date", "do not use", "dating field", "INFO", _D),
     ("Quarterly", "Long-term contracting volume, year to date, UxC as quoted by Cameco, first print: document release date", "release date", "do not use", "dating field", "INFO", _D),
@@ -703,6 +711,10 @@ def label_rows(wb):
         c6 = cols[(sh, h)] if (sh, h) in cols else next(v for k, v in cols.items() if k[0] == sh and k[1].split(" [")[0] == h)
         out.append([sh, c6[0], h, vid, use, why or None, _fmt(c6[1]), _fmt(c6[2]), tim, spot,
                     "Label added by the Coder on 20 Nov 2026 (no row in the Curator's table; same rules as the Curator's rows)."])
+    for sh, h, vid, use, why, tim, spot in V7_LABELS:  # 3 Dec 2026 (v7): US M2, D-070
+        c6 = cols[(sh, h)] if (sh, h) in cols else next(v for k, v in cols.items() if k[0] == sh and k[1].split(" [")[0] == h)
+        out.append([sh, c6[0], h, vid, use, why or None, _fmt(c6[1]), _fmt(c6[2]), tim, spot,
+                    "Label added on 3 Dec 2026 with US M2 (D-070, v7); same rules as the Curator's rows."])
     if missing:
         raise SystemExit("labels: no v6 column for " + "; ".join(missing))
     # every v6 data column must have a label

@@ -64,6 +64,7 @@ FRED_MONTHLY_EXTRA = [  # (header, id, unit, role): monthly values as published
     ("Baa corporate yield", "BAA", "percent", "H4"), ("Aaa corporate yield", "AAA", "percent", "H4"),
     ("Broad dollar index, real", "RTWEXBGS", "index", "H4"), ("US industrial production", "INDPRO", "index 2017=100", "H4 / control"),
     ("Economic policy uncertainty, US", "USEPUINDXM", "index", "H4"), ("Economic policy uncertainty, global", "GEPUCURRENT", "index", "H4"),
+    ("US M2 money stock", "M2SL", "billion USD, seasonally adjusted", "control"),  # 3 Dec 2026: D-070 (v7)
 ]
 OIL = [("WTI crude, spot", "DCOILWTICO", "H1, H2"), ("Brent crude, spot", "DCOILBRENTEU", "H1, H2")]
 FRED_MONTHLY = [  # monthly averages from the IMF, via FRED

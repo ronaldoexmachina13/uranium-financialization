@@ -157,6 +157,7 @@ _TIMING_RULES = [
     (("Monthly", "Quarterly", "Annual"), ": document release date", "INFO", "Filing date of the Cameco report that first printed the value to its left. A dating field, not a predictor.", "contains"),
     (("Quarterly",), "Real GDP growth, US, annualised, first print", "IDX", "Annualised growth over the quarter as first published (advance estimate), not revised."),
     (("Quarterly",), "Real GDP, US, first print", "FLOW", "Output over the quarter (SAAR) as first published (advance estimate), not revised; chained dollars of its own vintage."),
+    (("Monthly",), "US M2 money stock, first print (ALFRED)", "AVG", "M2 for the month as first published (ALFRED initial release), not revised; H.6 monthly levels are averages of daily figures (Fed definition, grade B, not checked in a kept file); published on the date in the next column."),  # 3 Dec 2026: D-070
     (("Monthly",), "first print (ALFRED)", "IDX", "Index or rate for the month as first published (ALFRED initial release), not revised; published on the date in the next column.", "contains"),
     (("Monthly",), "earliest ALFRED vintage", "IDX", "Earliest ALFRED vintage (2024 for months before Apr 2024), not true first prints: do not use.", "contains"),
     (("Annual",), "Long-term contracting volume", "FLOW", "Long-term contracting over the calendar year, as first printed by Cameco."),
@@ -193,6 +194,7 @@ _TIMING_RULES = [
     (("Monthly",), "Newcastle coal futures close", "BAR", "Close of the Investing.com NCFMc1 monthly bar; roll undocumented."),
     (("Monthly",), "Fed funds rate, month-end", "ME", _FRED_ME),
     (("Monthly",), "Fed funds rate, monthly", "AVG", "FRED FEDFUNDS: monthly average of daily rates (FRED definition, grade B, not checked in a kept file)."),
+    (("Monthly",), "US M2 money stock", "AVG", "M2 for the month, seasonally adjusted; H.6 monthly levels are averages of daily figures (Fed definition, grade B, not checked in a kept file); FRED latest vintage, revised. D-070: levels only; SPUT-era results flagged as possibly confounded by the 2020 to 2023 swing."),  # 3 Dec 2026: D-070
     (("Monthly",), "Consumer price index", "IDX", "CPI for the month (prices collected through the month), seasonally adjusted; FRED latest vintage, revised. Oct 2025 is empty at the source."),
     (("Monthly",), "Baa corporate yield", "AVG", "Moody's monthly series on FRED: average of daily yields (FRED definition, grade B, not checked in a kept file)."),
     (("Monthly",), "Aaa corporate yield", "AVG", "Moody's monthly series on FRED: average of daily yields (FRED definition, grade B, not checked in a kept file)."),
